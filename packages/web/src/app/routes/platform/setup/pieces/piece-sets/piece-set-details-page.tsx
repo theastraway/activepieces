@@ -1,4 +1,3 @@
-import { PieceSelectionMode, PieceSet } from '@activepieces/shared';
 import { t } from 'i18next';
 import { Package } from 'lucide-react';
 import { Navigate, useParams } from 'react-router-dom';
@@ -52,7 +51,9 @@ const PieceSetDetailsPage = () => {
                 <Badge variant="secondary">{t('Default')}</Badge>
               )
             }
-            description={describeMode(pieceSet)}
+            description={t(
+              'Choose the pieces, actions and triggers that projects in this set can use.',
+            )}
           >
             <PieceSetActionsMenu pieceSet={pieceSet} />
           </AdminPageHeader>
@@ -97,12 +98,6 @@ function PieceSetDetailsSkeleton() {
 
 function backLink() {
   return { label: t('Piece sets'), to: '/platform/pieces/piece-sets' };
-}
-
-function describeMode(pieceSet: PieceSet): string {
-  return pieceSet.config.pieces.mode === PieceSelectionMode.EXCLUDE_ALL
-    ? t('Projects in this set can only use the pieces below.')
-    : t('Projects in this set can use every piece except the ones below.');
 }
 
 PieceSetDetailsPage.displayName = 'PieceSetDetailsPage';

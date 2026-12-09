@@ -9,7 +9,11 @@ import { t } from 'i18next';
 import { Ban, Package, Plus, SearchX, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { AdminEmpty, SettingsPanel } from '@/app/components/admin';
+import {
+  AdminEmpty,
+  adminSurface,
+  SettingsPanel,
+} from '@/app/components/admin';
 import { DataFetchErrorState } from '@/components/custom/data-fetch-error-state';
 import { DataTableBulkActions } from '@/components/custom/data-table/data-table-bulk-actions';
 import { SearchInput } from '@/components/custom/search-input';
@@ -20,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { pieceSetMutations } from '@/features/piece-sets';
 import { piecesHooks } from '@/features/pieces';
 import { AdminControl, adminControl } from '@/lib/admin-control';
+import { cn } from '@/lib/utils';
 
 import { AddPiecesDialog } from './add-pieces-dialog';
 import { ConfirmExcludingRequiredActionsDialog } from './confirm-excluding-required-actions';
@@ -93,10 +98,13 @@ export const PieceSetPieces = ({ pieceSet }: { pieceSet: PieceSet }) => {
       ) : isLoading || !pieces ? (
         <PiecesSkeleton />
       ) : (
-        <Tabs defaultValue="allowed" className="flex flex-col gap-4">
+        <Tabs
+          defaultValue="allowed"
+          className={cn(adminSurface.card, 'flex flex-col overflow-hidden')}
+        >
           <TabsList
             variant="outline"
-            className="w-full justify-start border-b border-gray-6"
+            className="w-full justify-start gap-5 border-b border-gray-6 px-4"
           >
             {tabs.map((tab) => (
               <TabsTrigger
@@ -104,7 +112,7 @@ export const PieceSetPieces = ({ pieceSet }: { pieceSet: PieceSet }) => {
                 variant="outline"
                 value={tab.value}
                 data-testid={`piece-set-tab-${tab.value}`}
-                className="gap-2"
+                className="h-12 gap-2 px-0.5 text-gray-11"
               >
                 {tab.label}
                 <span className="text-xs text-gray-11">
@@ -213,27 +221,38 @@ function PiecesTab({
     });
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <SearchInput
-          value={search}
-          onChange={onSearchChange}
-          placeholder={t('Search {count} pieces', { count: pieces.length })}
-          data-testid="piece-set-pieces-search"
-        />
-        <Button
-          {...adminControl(
-            blocking
-              ? AdminControl.PIECE_SETS_EXCLUDE_RUN
-              : AdminControl.PIECE_SETS_INCLUDE_RUN,
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-2.5 px-4 py-3">
+        <div className="flex items-center gap-3">
+          <SearchInput
+            value={search}
+            onChange={onSearchChange}
+            placeholder={t('Search {count} pieces', { count: pieces.length })}
+            data-testid="piece-set-pieces-search"
+          />
+          {tab !== 'limited' && (
+            <Button
+              {...adminControl(
+                blocking
+                  ? AdminControl.PIECE_SETS_EXCLUDE_RUN
+                  : AdminControl.PIECE_SETS_INCLUDE_RUN,
+              )}
+              data-testid="piece-set-add-pieces"
+              className="shrink-0"
+              onClick={onAdd}
+            >
+              <Plus className="size-4" />
+              {blocking ? t('Block a piece') : t('Allow pieces')}
+            </Button>
           )}
-          data-testid="piece-set-add-pieces"
-          className="shrink-0"
-          onClick={onAdd}
-        >
-          <Plus className="size-4" />
-          {blocking ? t('Block a piece') : t('Add pieces')}
-        </Button>
+        </div>
+        {!blocking && pieces.length > 0 && (
+          <p className="text-sm text-gray-11">
+            {t(
+              'Click a piece to choose which of its actions and triggers builders can use.',
+            )}
+          </p>
+        )}
       </div>
 
       {pieces.length === 0 ? (
@@ -241,7 +260,12 @@ function PiecesTab({
       ) : visible.length === 0 ? (
         <NoSearchResults />
       ) : (
-        <SettingsPanel flush>
+        <div
+          className={cn(
+            'flex flex-col divide-y border-t border-gray-6',
+            adminSurface.divider,
+          )}
+        >
           {shown.map((piece) =>
             blocking ? (
               <PieceSetPieceRow
@@ -292,7 +316,7 @@ function PiecesTab({
             ),
           )}
           {visible.length > shown.length && (
-            <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+            <div className="flex items-center justify-between gap-3 bg-gray-2 px-4 py-2.5">
               <span className="text-sm text-gray-11">
                 {t('Showing {shown} of {total} {label}', {
                   shown: shown.length,
@@ -309,7 +333,7 @@ function PiecesTab({
               </Button>
             </div>
           )}
-        </SettingsPanel>
+        </div>
       )}
 
       {!blocking && (
@@ -338,13 +362,15 @@ function EmptyTab({ tab, onAdd }: { tab: PieceSetTab; onAdd: () => void }) {
     case 'allowed':
       return (
         <AdminEmpty
+          framed={false}
+          className="border-t border-gray-6"
           icon={<Package />}
           title={t('No pieces in this set yet')}
           description={t('Add the pieces projects in this set can use.')}
           action={
             <Button variant="outline" onClick={onAdd}>
               <Plus className="size-4" />
-              {t('Add pieces')}
+              {t('Allow pieces')}
             </Button>
           }
         />
@@ -352,6 +378,8 @@ function EmptyTab({ tab, onAdd }: { tab: PieceSetTab; onAdd: () => void }) {
     case 'limited':
       return (
         <AdminEmpty
+          framed={false}
+          className="border-t border-gray-6"
           icon={<SlidersHorizontal />}
           title={t('No pieces with limited actions')}
           description={t(
@@ -362,6 +390,8 @@ function EmptyTab({ tab, onAdd }: { tab: PieceSetTab; onAdd: () => void }) {
     case 'blocked':
       return (
         <AdminEmpty
+          framed={false}
+          className="border-t border-gray-6"
           icon={<Ban />}
           title={t('No blocked pieces')}
           description={t('Projects in this set can use every piece.')}
@@ -379,6 +409,8 @@ function EmptyTab({ tab, onAdd }: { tab: PieceSetTab; onAdd: () => void }) {
 function NoSearchResults() {
   return (
     <AdminEmpty
+      framed={false}
+      className="border-t border-gray-6"
       icon={<SearchX />}
       title={t('No pieces found')}
       description={t('Check the spelling.')}
